@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Clean - Limpieza de Contenedores de Basura y Yardas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/iconify/2.0.0/iconify.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-dark': '#0f172a',
+                        'brand-blue': '#1e40af',
+                        'brand-mid': '#2563eb',
+                        'brand-light': '#60a5fa',
+                        'brand-sky': '#93c5fd',
+                        'brand-accent': '#0ea5e9',
+                        'brand-gray': '#64748b',
+                        'brand-lightgray': '#f1f5f9',
+                        'brand-border': '#e2e8f0',
+                    },
+                    fontFamily: {
+                        'display': ['Syne', 'sans-serif'],
+                        'body': ['Manrope', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; background: #ffffff; color: #334155; overflow-x: hidden; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes bubble-rise {
+            0% { transform: translateY(100%) scale(0); opacity: 0; }
+            20% { opacity: 0.4; }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        @keyframes water-drop {
+            0% { transform: translateY(-20px) scale(0); opacity: 0; }
+            30% { opacity: 0.6; }
+            100% { transform: translateY(60px) scale(0.5); opacity: 0; }
+        }
+
+        .animate-fade-up { animation: fadeUp 1s ease-out forwards; }
+        .animate-fade-in { animation: fadeIn 1.2s ease-out forwards; }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+        .animate-pulse-ring { animation: pulse-ring 3s ease-in-out infinite; }
+        .animate-spin-slow { animation: spin-slow 20s linear infinite; }
+        .animate-shimmer {
+            background: linear-gradient(90deg, #1e40af 0%, #0ea5e9 40%, #2563eb 60%, #1e40af 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 4s linear infinite;
+        }
+
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-500 { animation-delay: 0.5s; }
+        .delay-700 { animation-delay: 0.7s; }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(37,99,235,0.12), rgba(14,165,233,0.04));
+            border: 1px solid rgba(37,99,235,0.08);
+            animation: bubble-rise linear infinite;
+        }
+
+        .logo-glow {
+            filter: drop-shadow(0 0 25px rgba(37,99,235,0.2)) drop-shadow(0 0 50px rgba(37,99,235,0.1));
+        }
+
+        .service-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .service-card:hover {
+            border-color: #93c5fd;
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(37,99,235,0.1), 0 0 0 1px rgba(96,165,250,0.2);
+        }
+        .service-card:hover .service-icon {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+        }
+        .service-card:hover .service-icon .iconify { color: #ffffff !important; }
+        .service-card:hover .service-arrow { transform: translateX(4px); opacity: 1; }
+        .service-icon { transition: all 0.5s ease; }
+        .service-arrow { transition: all 0.3s ease; opacity: 0.5; }
+
+        .feature-item { transition: all 0.3s ease; border-radius: 0.5rem; }
+        .feature-item:hover { background: #f1f5f9; }
+        .feature-item:hover .feature-icon { color: #2563eb !important; transform: scale(1.15); }
+        .feature-icon { transition: all 0.3s ease; }
+
+        .cta-btn {
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .cta-btn:hover::before { left: 100%; }
+        .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(37,99,235,0.3); }
+
+        .cta-btn-outline {
+            border: 1px solid #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        .cta-btn-outline:hover { border-color: #2563eb; background: #f1f5f9; transform: translateY(-2px); }
+
+        .contact-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            transition: all 0.4s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+        .contact-card:hover { border-color: #93c5fd; box-shadow: 0 8px 30px rgba(37,99,235,0.08); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #ffffff; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+
+        .nav-glass {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .water-drop-deco {
+            position: absolute;
+            width: 8px; height: 12px;
+            background: radial-gradient(ellipse at 40% 30%, rgba(37,99,235,0.3), rgba(14,165,233,0.1));
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: water-drop 2s ease-in infinite;
+        }
+
+        .mobile-menu { transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .mobile-menu.open { transform: translateX(0); }
+
+        .form-input { background: #f8fafc; border: 1px solid #e2e8f0; transition: all 0.3s ease; }
+        .form-input:focus { background: #ffffff; border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+
+        .email-uppercase { text-transform: uppercase; letter-spacing: 0.02em; }
+
+        .lang-toggle {
+            display: flex;
+            border: 1px solid #e2e8f0;
+            border-radius: 9999px;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+        .lang-btn {
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #64748b;
+            border: none;
+            background: transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .lang-btn.active {
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bubbles-container" class="fixed inset-0 pointer-events-none z-0" aria-hidden="true"></div>
+
+    <nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="#inicio" class="flex items-center gap-3 group">
+                <img src="https://z-cdn-media.chatglm.cn/files/a0c597a2-d9b6-46aa-8b91-642bfab058d3.png?auth_key=1884869095-04516363e9d047b99d87d384460a3a7f-0-905462de160160248e8c6f6ea3969d27" alt="Service Clean" class="h-10 w-auto transition-transform duration-300 group-hover:scale-105">
+            </a>
+            <div class="hidden md:flex items-center gap-6">
+                <a href="#inicio" class="text-sm text-brand-gray hover:text-brand-dark transition-colors duration-300" data-i18n="nav_inicio">Inicio</a>
+                <a href="#servicios" class="text-sm text-brand-gray hover:text-brand-dark transition-colors duration-300" data-i18n="nav_servicios">Servicios</a>
+                <a href="#contacto" class="text-sm text-brand-gray hover:text-brand-dark transition-colors duration-300" data-i18n="nav_contacto">Contacto</a>
+                <div class="lang-toggle">
+                    <button class="lang-btn active" id="btn-es" onclick="setLang('es')">Español</button>
+                    <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
+                </div>
+                <a href="tel:5054606013" class="cta-btn px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2">
+                    <span class="iconify" data-icon="lucide:phone" data-width="14"></span>
+                    <span data-i18n="nav_llamar">Llamar ahora</span>
+                </a>
+            </div>
+            <div class="flex items-center gap-3 md:hidden">
+                <div class="lang-toggle">
+                    <button class="lang-btn active" id="btn-es-m" onclick="setLang('es')">ES</button>
+                    <button class="lang-btn" id="btn-en-m" onclick="setLang('en')">EN</button>
+                </div>
+                <button id="menu-toggle" class="text-brand-dark p-2" aria-label="Abrir menú">
+                    <span class="iconify" data-icon="lucide:menu" data-width="24"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="mobile-menu fixed top-0 right-0 bottom-0 w-72 z-[60] bg-white/95 backdrop-blur-xl border-l border-brand-border p-8 flex flex-col">
+        <button id="menu-close" class="self-end p-2 text-brand-dark mb-8" aria-label="Cerrar menú">
+            <span class="iconify" data-icon="lucide:x" data-width="24"></span>
+        </button>
+        <div class="flex flex-col gap-6">
+            <a href="#inicio" class="text-lg text-brand-gray hover:text-brand-dark transition-colors mobile-link" data-i18n="nav_inicio">Inicio</a>
+            <a href="#servicios" class="text-lg text-brand-gray hover:text-brand-dark transition-colors mobile-link" data-i18n="nav_servicios">Servicios</a>
+            <a href="#contacto" class="text-lg text-brand-gray hover:text-brand-dark transition-colors mobile-link" data-i18n="nav_contacto">Contacto</a>
+            <a href="tel:5054606013" class="cta-btn px-5 py-3 rounded-full text-sm font-semibold text-white flex items-center justify-center gap-2">
+                <span class="iconify" data-icon="lucide:phone" data-width="16"></span>
+                505 460 6013
+            </a>
+            <a href="sms:5054606013" class="cta-btn-outline px-5 py-3 rounded-full text-sm font-semibold text-brand-blue flex items-center justify-center gap-2">
+                <span class="iconify" data-icon="lucide:message-square" data-width="16"></span>
+                <span data-i18n="sms_btn">Enviar SMS</span>
+            </a>
+        </div>
+    </div>
+    <div id="menu-overlay" class="fixed inset-0 bg-black/30 z-[55] hidden"></div>
+
+    <section id="inicio" class="min-h-screen flex flex-col items-center justify-center relative px-6 pt-20">
+        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-100/60 rounded-full blur-[120px] animate-pulse-ring"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-sky-100/40 rounded-full blur-[100px] animate-pulse-ring" style="animation-delay: 1.5s;"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border border-blue-100 rounded-full animate-spin-slow"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[450px] h-[450px] border border-blue-50 rounded-full animate-spin-slow" style="animation-direction: reverse; animation-duration: 15s;"></div>
+        </div>
+        <div class="water-drop-deco" style="left: 15%; top: 30%;"></div>
+        <div class="water-drop-deco" style="right: 20%; top: 25%; animation-delay: 0.7s; width: 6px; height: 9px;"></div>
+        <div class="water-drop-deco" style="left: 25%; bottom: 30%; animation-delay: 1.4s; width: 10px; height: 15px;"></div>
+        <div class="water-drop-deco" style="right: 15%; bottom: 35%; animation-delay: 0.3s;"></div>
+
+        <div class="relative z-10 animate-fade-in">
+            <div class="animate-float">
+                <img src="https://z-cdn-media.chatglm.cn/files/a0c597a2-d9b6-46aa-8b91-642bfab058d3.png?auth_key=1884869095-04516363e9d047b99d87d384460a3a7f-0-905462de160160248e8c6f6ea3969d27" alt="Service Clean Logo" class="logo-glow w-64 sm:w-80 md:w-96 lg:w-[28rem] h-auto mx-auto">
+            </div>
+        </div>
+
+        <div class="relative z-10 mt-10 animate-fade-up delay-300" style="opacity: 0;">
+            <h1 class="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-800 tracking-tight text-center">
+                <span class="animate-shimmer" data-i18n="hero_titulo">SERVICIOS IMPECABLES</span>
+            </h1>
+            <div class="flex items-center justify-center gap-4 mt-6 animate-fade-up delay-500" style="opacity: 0;">
+                <div class="h-px w-16 bg-gradient-to-r from-transparent to-brand-light/60"></div>
+                <p class="text-brand-gray text-sm sm:text-base font-light tracking-widest uppercase" data-i18n="hero_sub">Limpieza Profesional</p>
+                <div class="h-px w-16 bg-gradient-to-l from-transparent to-brand-light/60"></div>
+            </div>
+        </div>
+
+        <div class="relative z-10 mt-12 flex flex-col sm:flex-row items-center gap-4 animate-fade-up delay-700" style="opacity: 0;">
+            <a href="tel:5054606013" class="cta-btn px-8 py-4 rounded-full text-sm font-bold uppercase tracking-widest text-white flex items-center gap-3">
+                <span class="iconify" data-icon="lucide:phone-call" data-width="18"></span>
+                505 460 6013
+            </a>
+            <a href="#servicios" class="cta-btn-outline px-8 py-4 rounded-full text-sm font-bold uppercase tracking-widest text-brand-dark flex items-center gap-3">
+                <span data-i18n="hero_servicios">Nuestros Servicios</span>
+                <span class="iconify" data-icon="lucide:arrow-down" data-width="16"></span>
+            </a>
+        </div>
+    </section>
+
+    <section id="servicios" class="py-24 px-6 relative">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-blue-50/80 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-80 h-80 bg-sky-50/60 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-20 scroll-animate">
+                <p class="text-brand-mid text-xs uppercase tracking-[0.3em] font-semibold mb-4" data-i18n="serv_label">Lo que hacemos</p>
+                <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-700 tracking-tight text-brand-dark mb-6" data-i18n="serv_titulo">Nuestros Servicios</h2>
+                <p class="text-brand-gray text-base sm:text-lg max-w-2xl mx-auto leading-relaxed" data-i18n="serv_desc">Limpieza profesional de contenedores de basura y yardas. Dejamos cada espacio limpio, desinfectado y listo para su uso.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="service-card rounded-2xl p-8 md:p-10 scroll-animate">
+                    <div class="service-icon w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center mb-8">
+                        <span class="iconify text-brand-mid" data-icon="lucide:trash-2" data-width="32"></span>
+                    </div>
+                    <h3 class="font-display text-2xl md:text-3xl font-700 text-brand-dark mb-4 tracking-tight" data-i18n="cont_titulo">Limpieza de Contenedores de Basura</h3>
+                    <p class="text-brand-gray leading-relaxed mb-8" data-i18n="cont_desc">Eliminamos residuos, malos olores y bacterias de todo tipo de contenedores. Utilizamos productos desinfectantes de alta potencia que dejan cada contenedor completamente higienizado, neutralizando olores y previniendo la proliferación de microorganismos.</p>
+                    <ul class="space-y-4 mb-8">
+                        <li class="feature-item flex items-start gap-3 p-2">
+                            <span class="feature-icon text-brand-gray/50 mt-0.5"><span class="iconify" data-icon="lucide:check-circle-2" data-width="18"></span></span>
+                            <span class="text-sm text-slate-600" data-i18n="cont_1">Lavado interior y exterior a presión</span>
+                        </li>
+                        <li class="feature-item flex items-start gap-3 p-2">
+                            <span class="feature-icon text-brand-gray/50 mt-0.5"><span class="iconify" data-icon="lucide:check-circle-2" data-width="18"></span></span>
+                            <span class="text-sm text-slate-600" data-i18n="cont_2">Desinfección con productos profesionales</span>
+                        </li>
+                        <li class="feature-item flex items-start gap-3 p-2">
+                            <span class="feature-icon text-brand-gray/50 mt-0.5"><span class="iconify" data-icon="lucide:check-circle-2" data-width="18"></span></span>
+                            <span class="text-sm text-slate-600" data-i18n="cont_3">Eliminación total de olores y bacterias</span>
+                        </li>
+                        <li class="feature-item flex items-start gap-3 p-2">
+                            <span class="feature-icon text-brand-gray/50 mt-0.5"><span class="iconify" data-icon="lucide:check-circle-2" data-width="18"></span></span>
+                            <span class="text-sm text-slate-600" data-i18n="cont_4">Todos los tamaños y tipos de contenedores</span>
+                        </li>
+                        <li class="feature-item flex items-start gap-3 p-2">
+                            <span class="feature-icon text-brand-gray/50 mt-0.5"><span class="iconify" data-icon="lucide:check-circle-2" data-width="18"></span></span>
+                            <span class="text-sm text-slate-600" data-i18n="cont_5">Retiro de residuos adheridos y compactados</span>
+                        </li>
+                    </ul>
+                    <a href="#contacto" class="inline-flex items-center gap-2 text-brand-mid text-sm font-semibold uppercase tracking-wider group">
+                        <span data-i18n="solicitar">Solicitar servicio</span>
+                        <span class="service-arrow iconify" data-icon="lucide:arrow-right" data-width="16"></span>
+                    </a>
+                </div>
+
+                <div class="service-card rounded-2xl p-8 md:p-10 scroll-animate">
+                    <div class="service-icon w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center mb-8">
+                        <span class="iconify text-brand-mid" data-icon="lucide:home" data-width="32"></span>
+                    </div>
+                    <h3 class="font-display text-2xl md:text-3xl font-700 text-brand-dark mb-4 tracking-tight" data-i18n="yard_titulo">Limpieza de Yardas</h3>
+                    <p class="text-brand-gray leading-relaxed mb-8" data-i18n="yard_desc">Servicio completo de limpieza y mantenimiento de yardas. Devolvemos la limpieza y el orden a sus espacios abiertos, eliminando maleza y dejando el área totalmente presentable.</p>
+                    <ul class="space-y-4 mb-8">
+                        <li class="feature-item flex items-start gap-3 p-2">
+                            <span class="feature-icon text-brand-gray/50 mt-0.5"><span class="iconify" data-icon="lucide:check-circle-2" data-width="18"></span></span>
+                            <span class="text-sm text-slate-600" data-i18n="yard_1">Desmalezado y limpieza de terreno</span>
+                        </li>
+                        <li class="feature-item flex items-start gap-3 p-2">
+                            <span class="feature-icon text-brand-gray/50 mt-0.5"><span class="iconify" data-icon="lucide:check-circle-2" data-width="18"></span></span>
+                            <span class="text-sm text-slate-600" data-i18n="yard_2">Barrido y lavado de superficies</span>
+                        </li>
+                        <li class="feature-item flex items-start gap-3 p-2">
+                            <span class="feature-icon text-brand-gray/50 mt-0.5"><span class="iconify" data-icon="lucide:check-circle-2" data-width="18"></span></span>
+                            <span class="text-sm text-slate-600" data-i18n="yard_3">Mantenimiento periódico de yardas</span>
+                        </li>
+                    </ul>
+                    <a href="#contacto" class="inline-flex items-center gap-2 text-brand-mid text-sm font-semibold uppercase tracking-wider group">
+                        <span data-i18n="solicitar">Solicitar servicio</span>
+                        <span class="service-arrow iconify" data-icon="lucide:arrow-right" data-width="16"></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacto" class="py-24 px-6 relative">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-50/80 rounded-full blur-[150px] pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16 scroll-animate">
+                <p class="text-brand-mid text-xs uppercase tracking-[0.3em] font-semibold mb-4" data-i18n="cont_label">Contáctenos</p>
+                <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-700 tracking-tight text-brand-dark mb-6" data-i18n="cont_titulo2">Estamos Listos Para Ayudarle</h2>
+                <p class="text-brand-gray text-base sm:text-lg max-w-2xl mx-auto leading-relaxed" data-i18n="cont_desc2">Solicite su cotización sin compromiso. Al enviar el formulario se abrirá su correo para enviar la solicitud directamente.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-10">
+                <div class="space-y-5 scroll-animate">
+                    <a href="tel:5054606013" class="contact-card rounded-2xl p-6 flex items-center gap-5 group block">
+                        <div class="w-14 h-14 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
+                            <span class="iconify text-brand-mid" data-icon="lucide:phone" data-width="24"></span>
+                        </div>
+                        <div>
+                            <p class="text-brand-gray text-xs uppercase tracking-wider mb-1" data-i18n="ct_tel_label">Teléfono</p>
+                            <p class="text-brand-dark text-xl font-semibold group-hover:text-brand-mid transition-colors">505 460 6013</p>
+                        </div>
+                        <span class="iconify text-slate-300 ml-auto group-hover:text-brand-mid group-hover:translate-x-1 transition-all" data-icon="lucide:arrow-up-right" data-width="20"></span>
+                    </a>
+
+                    <a href="sms:5054606013" class="contact-card rounded-2xl p-6 flex items-center gap-5 group block">
+                        <div class="w-14 h-14 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0">
+                            <span class="iconify text-purple-500" data-icon="lucide:message-square" data-width="24"></span>
+                        </div>
+                        <div>
+                            <p class="text-brand-gray text-xs uppercase tracking-wider mb-1" data-i18n="ct_sms_label">Mensaje de Texto (SMS)</p>
+                            <p class="text-brand-dark text-xl font-semibold group-hover:text-purple-500 transition-colors">505 460 6013</p>
+                        </div>
+                        <span class="iconify text-slate-300 ml-auto group-hover:text-purple-500 group-hover:translate-x-1 transition-all" data-icon="lucide:arrow-up-right" data-width="20"></span>
+                    </a>
+
+                    <a href="mailto:excelentserviceclean@gmail.com" class="contact-card rounded-2xl p-6 flex items-center gap-5 group block">
+                        <div class="w-14 h-14 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
+                            <span class="iconify text-brand-mid" data-icon="lucide:mail" data-width="24"></span>
+                        </div>
+                        <div>
+                            <p class="text-brand-gray text-xs uppercase tracking-wider mb-1" data-i18n="ct_email_label">Correo Electrónico</p>
+                            <p class="text-brand-dark text-base sm:text-lg font-semibold group-hover:text-brand-mid transition-colors email-uppercase break-all">excelentserviceclean@gmail.com</p>
+                        </div>
+                        <span class="iconify text-slate-300 ml-auto group-hover:text-brand-mid group-hover:translate-x-1 transition-all flex-shrink-0" data-icon="lucide:arrow-up-right" data-width="20"></span>
+                    </a>
+
+                    <a href="https://wa.me/5054606013" target="_blank" class="contact-card rounded-2xl p-6 flex items-center gap-5 group block">
+                        <div class="w-14 h-14 rounded-xl bg-green-50 flex items-center justify-center flex-shrink-0">
+                            <span class="iconify text-green-500" data-icon="lucide:message-circle" data-width="24"></span>
+                        </div>
+                        <div>
+                            <p class="text-brand-gray text-xs uppercase tracking-wider mb-1">WhatsApp</p>
+                            <p class="text-brand-dark text-xl font-semibold group-hover:text-green-500 transition-colors">505 460 6013</p>
+                        </div>
+                        <span class="iconify text-slate-300 ml-auto group-hover:text-green-500 group-hover:translate-x-1 transition-all" data-icon="lucide:arrow-up-right" data-width="20"></span>
+                    </a>
+                </div>
+
+                <div class="scroll-animate">
+                    <div class="contact-card rounded-2xl p-8">
+                        <h3 class="font-display text-xl font-700 text-brand-dark mb-6" data-i18n="form_titulo">Solicitar Servicio</h3>
+                        <form id="contact-form" class="space-y-5">
+                            <div>
+                                <label class="block text-xs uppercase tracking-wider text-brand-gray mb-2 font-semibold" data-i18n="form_nombre">Nombre completo</label>
+                                <input type="text" id="form-name" required class="form-input w-full rounded-xl px-4 py-3.5 text-brand-dark placeholder:text-slate-400 focus:outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs uppercase tracking-wider text-brand-gray mb-2 font-semibold" data-i18n="form_telefono">Teléfono</label>
+                                <input type="tel" id="form-phone" required class="form-input w-full rounded-xl px-4 py-3.5 text-brand-dark placeholder:text-slate-400 focus:outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs uppercase tracking-wider text-brand-gray mb-2 font-semibold" data-i18n="form_direccion">Dirección</label>
+                                <input type="text" id="form-address" required class="form-input w-full rounded-xl px-4 py-3.5 text-brand-dark placeholder:text-slate-400 focus:outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs uppercase tracking-wider text-brand-gray mb-2 font-semibold" data-i18n="form_servicio">Servicio requerido</label>
+                                <select id="form-service" required class="form-input w-full rounded-xl px-4 py-3.5 text-brand-dark focus:outline-none text-sm appearance-none">
+                                    <option value="" data-i18n="form_seleccione">Seleccione un servicio</option>
+                                    <option value="Limpieza de Contenedores de Basura" data-i18n="form_opt1">Limpieza de Contenedores de Basura</option>
+                                    <option value="Limpieza de Yardas" data-i18n="form_opt2">Limpieza de Yardas</option>
+                                    <option value="Ambos servicios" data-i18n="form_opt3">Ambos servicios</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs uppercase tracking-wider text-brand-gray mb-2 font-semibold" data-i18n="form_mensaje">Mensaje</label>
+                                <textarea id="form-message" rows="4" class="form-input w-full rounded-xl px-4 py-3.5 text-brand-dark placeholder:text-slate-400 focus:outline-none text-sm resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="cta-btn w-full py-4 rounded-xl text-sm font-bold uppercase tracking-widest text-white flex items-center justify-center gap-2">
+                                <span class="iconify" data-icon="lucide:send" data-width="16"></span>
+                                <span data-i18n="form_btn">Enviar Solicitud por Gmail</span>
+                            </button>
+                            <p class="text-brand-gray/50 text-xs text-center" data-i18n="form_nota">Al presionar enviar se abrirá su aplicación de correo con los datos pre-llenados.</p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 px-6 relative overflow-hidden bg-brand-dark">
+        <div class="absolute inset-0 bg-gradient-to-br from-brand-blue/30 via-brand-dark to-brand-accent/20"></div>
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-brand-mid/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-4xl mx-auto text-center scroll-animate">
+            <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-4 py-2 mb-8">
+                <span class="w-2 h-2 bg-brand-accent rounded-full animate-pulse"></span>
+                <span class="text-brand-sky text-xs uppercase tracking-wider font-semibold" data-i18n="cta_badge">Disponibles ahora</span>
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-800 tracking-tight text-white mb-6" data-i18n="cta_titulo">¿Listo para un servicio verdaderamente impecable?</h2>
+            <p class="text-brand-sky/60 text-lg max-w-xl mx-auto mb-10 leading-relaxed" data-i18n="cta_desc">No espere más. Contáctenos hoy y transforme la limpieza de sus espacios.</p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="tel:5054606013" class="cta-btn px-10 py-4 rounded-full text-sm font-bold uppercase tracking-widest text-white flex items-center gap-3">
+                    <span class="iconify" data-icon="lucide:phone-call" data-width="18"></span>
+                    505 460 6013
+                </a>
+                <a href="https://wa.me/5054606013" target="_blank" class="px-10 py-4 rounded-full text-sm font-bold uppercase tracking-widest text-white border border-white/30 hover:bg-white/10 transition-all hover:-translate-y-0.5 flex items-center gap-3">
+                    <span class="iconify" data-icon="lucide:message-circle" data-width="18"></span>
+                    WhatsApp
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-brand-dark border-t border-white/10 py-12 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="flex flex-col items-center md:items-start gap-3">
+                    <img src="https://z-cdn-media.chatglm.cn/files/a0c597a2-d9b6-46aa-8b91-642bfab058d3.png?auth_key=1884869095-04516363e9d047b99d87d384460a3a7f-0-905462de160160248e8c6f6ea3969d27" alt="Service Clean" class="h-12 w-auto">
+                    <p class="text-white/40 text-sm" data-i18n="footer_slogan">Servicios impecables de limpieza profesional</p>
+                </div>
+                <div class="flex items-center gap-8">
+                    <a href="#inicio" class="text-sm text-white/50 hover:text-white transition-colors" data-i18n="nav_inicio">Inicio</a>
+                    <a href="#servicios" class="text-sm text-white/50 hover:text-white transition-colors" data-i18n="nav_servicios">Servicios</a>
+                    <a href="#contacto" class="text-sm text-white/50 hover:text-white transition-colors" data-i18n="nav_contacto">Contacto</a>
+                </div>
+                <div class="flex flex-col items-center md:items-end gap-1">
+                    <a href="tel:5054606013" class="text-sm text-white/60 hover:text-white transition-colors">505 460 6013</a>
+                    <a href="mailto:excelentserviceclean@gmail.com" class="text-xs text-white/40 hover:text-white/70 transition-colors email-uppercase break-all">excelentserviceclean@gmail.com</a>
+                </div>
+            </div>
+            <div class="h-px bg-white/10 my-8"></div>
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-white/25 text-xs" data-i18n="footer_copy">&copy; 2025 Service Clean. Todos los derechos reservados.</p>
+                <p class="text-white/20 text-xs" data-i18n="footer_servicios">Limpieza de Contenedores de Basura & Yardas</p>
+            </div>
+        </div>
+    </footer>
+
+    <a href="https://wa.me/5054606013" target="_blank" class="fixed bottom-6 left-6 z-50 w-14 h-14 bg-green-500 hover:bg-green-400 rounded-full flex items-center justify-center shadow-lg shadow-green-500/30 transition-all hover:scale-110 hover:shadow-green-400/40" aria-label="WhatsApp">
+        <span class="iconify text-white" data-icon="lucide:message-circle" data-width="26"></span>
+    </a>
+
+    <script>
+        const translations = {
+            es: {
+                nav_inicio: "Inicio",
+                nav_servicios: "Servicios",
+                nav_contacto: "Contacto",
+                nav_llamar: "Llamar ahora",
+                sms_btn: "Enviar SMS",
+                hero_titulo: "SERVICIOS IMPECABLES",
+                hero_sub: "Limpieza Profesional",
+                hero_servicios: "Nuestros Servicios",
+                serv_label: "Lo que hacemos",
+                serv_titulo: "Nuestros Servicios",
+                serv_desc: "Limpieza profesional de contenedores de basura y yardas. Dejamos cada espacio limpio, desinfectado y listo para su uso.",
+                cont_titulo: "Limpieza de Contenedores de Basura",
+                cont_desc: "Eliminamos residuos, malos olores y bacterias de todo tipo de contenedores. Utilizamos productos desinfectantes de alta potencia que dejan cada contenedor completamente higienizado, neutralizando olores y previniendo la proliferación de microorganismos.",
+                cont_1: "Lavado interior y exterior a presión",
+                cont_2: "Desinfección con productos profesionales",
+                cont_3: "Eliminación total de olores y bacterias",
+                cont_4: "Todos los tamaños y tipos de contenedores",
+                cont_5: "Retiro de residuos adheridos y compactados",
+                yard_titulo: "Limpieza de Yardas",
+                yard_desc: "Servicio completo de limpieza y mantenimiento de yardas. Devolvemos la limpieza y el orden a sus espacios abiertos, eliminando maleza y dejando el área totalmente presentable.",
+                yard_1: "Desmalezado y limpieza de terreno",
+                yard_2: "Barrido y lavado de superficies",
+                yard_3: "Mantenimiento periódico de yardas",
+                solicitar: "Solicitar servicio",
+                cont_label: "Contáctenos",
+                cont_titulo2: "Estamos Listos Para Ayudarle",
+                cont_desc2: "Solicite su cotización sin compromiso. Al enviar el formulario se abrirá su correo para enviar la solicitud directamente.",
+                ct_tel_label: "Teléfono",
+                ct_sms_label: "Mensaje de Texto (SMS)",
+                ct_email_label: "Correo Electrónico",
+                form_titulo: "Solicitar Servicio",
+                form_nombre: "Nombre completo",
+                form_telefono: "Teléfono",
+                form_direccion: "Dirección",
+                form_servicio: "Servicio requerido",
+                form_seleccione: "Seleccione un servicio",
+                form_opt1: "Limpieza de Contenedores de Basura",
+                form_opt2: "Limpieza de Yardas",
+                form_opt3: "Ambos servicios",
+                form_mensaje: "Mensaje",
+                form_btn: "Enviar Solicitud por Gmail",
+                form_nota: "Al presionar enviar se abrirá su aplicación de correo con los datos pre-llenados.",
+                cta_badge: "Disponibles ahora",
+                cta_titulo: "¿Listo para un servicio verdaderamente impecable?",
+                cta_desc: "No espere más. Contáctenos hoy y transforme la limpieza de sus espacios.",
+                footer_slogan: "Servicios impecables de limpieza profesional",
+                footer_copy: "\u00A9 2025 Service Clean. Todos los derechos reservados.",
+                footer_servicios: "Limpieza de Contenedores de Basura & Yardas",
+                email_subject: "Solicitud de Servicio",
+                email_header: "NUEVA SOLICITUD DE SERVICIO",
+                email_nombre: "Nombre",
+                email_telefono: "Teléfono",
+                email_direccion: "Dirección",
+                email_servicio: "Servicio requerido",
+                email_mensaje_label: "Mensaje",
+                email_sin_mensaje: "Sin mensaje adicional",
+                email_footer: "Enviado desde el formulario de Service Clean",
+                placeholder_nombre: "Su nombre",
+                placeholder_telefono: "Su teléfono",
+                placeholder_direccion: "Dirección del lugar",
+                placeholder_mensaje: "Describa lo que necesita..."
+            },
+            en: {
+                nav_inicio: "Home",
+                nav_servicios: "Services",
+                nav_contacto: "Contact",
+                nav_llamar: "Call now",
+                sms_btn: "Send SMS",
+                hero_titulo: "IMPECCABLE SERVICES",
+                hero_sub: "Professional Cleaning",
+                hero_servicios: "Our Services",
+                serv_label: "What we do",
+                serv_titulo: "Our Services",
+                serv_desc: "Professional cleaning of trash containers and yards. We leave every space clean, disinfected, and ready for use.",
+                cont_titulo: "Trash Container Cleaning",
+                cont_desc: "We remove residue, bad odors, and bacteria from all types of containers. We use high-potency disinfectant products that leave each container completely sanitized, neutralizing odors and preventing the proliferation of microorganisms.",
+                cont_1: "Interior and exterior pressure washing",
+                cont_2: "Disinfection with professional products",
+                cont_3: "Total elimination of odors and bacteria",
+                cont_4: "All sizes and types of containers",
+                cont_5: "Removal of adhered and compacted residue",
+                yard_titulo: "Yard Cleaning",
+                yard_desc: "Complete yard cleaning and maintenance service. We restore cleanliness and order to your outdoor spaces, removing weeds and leaving the area fully presentable.",
+                yard_1: "Weed removal and land clearing",
+                yard_2: "Sweeping and surface washing",
+                yard_3: "Periodic yard maintenance",
+                solicitar: "Request service",
+                cont_label: "Contact Us",
+                cont_titulo2: "We Are Ready To Help You",
+                cont_desc2: "Request your quote with no commitment. When you submit the form, your email will open to send the request directly.",
+                ct_tel_label: "Phone",
+                ct_sms_label: "Text Message (SMS)",
+                ct_email_label: "Email",
+                form_titulo: "Request Service",
+                form_nombre: "Full name",
+                form_telefono: "Phone",
+                form_direccion: "Address",
+                form_servicio: "Required service",
+                form_seleccione: "Select a service",
+                form_opt1: "Trash Container Cleaning",
+                form_opt2: "Yard Cleaning",
+                form_opt3: "Both services",
+                form_mensaje: "Message",
+                form_btn: "Send Request via Gmail",
+                form_nota: "By pressing send, your email app will open with the pre-filled data.",
+                cta_badge: "Available now",
+                cta_titulo: "Ready for a truly impeccable service?",
+                cta_desc: "Don't wait any longer. Contact us today and transform the cleanliness of your spaces.",
+                footer_slogan: "Impeccable professional cleaning services",
+                footer_copy: "\u00A9 2025 Service Clean. All rights reserved.",
+                footer_servicios: "Trash Container Cleaning & Yard Cleaning",
+                email_subject: "Service Request",
+                email_header: "NEW SERVICE REQUEST",
+                email_nombre: "Name",
+                email_telefono: "Phone",
+                email_direccion: "Address",
+                email_servicio: "Required service",
+                email_mensaje_label: "Message",
+                email_sin_mensaje: "No additional message",
+                email_footer: "Sent from the Service Clean form",
+                placeholder_nombre: "Your name",
+                placeholder_telefono: "Your phone",
+                placeholder_direccion: "Location address",
+                placeholder_mensaje: "Describe what you need..."
+            }
+        };
+
+        let currentLang = 'es';
+
+        function setLang(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key] !== undefined) {
+                    if (el.classList.contains('animate-shimmer')) {
+                        el.textContent = t[key];
+                        el.style.background = 'linear-gradient(90deg, #1e40af 0%, #0ea5e9 40%, #2563eb 60%, #1e40af 100%)';
+                        el.style.backgroundSize = '200% auto';
+                        el.style.webkitBackgroundClip = 'text';
+                        el.style.webkitTextFillColor = 'transparent';
+                    } else {
+                        el.textContent = t[key];
+                    }
+                }
+            });
+
+            const select = document.getElementById('form-service');
+            if (select) {
+                select.querySelectorAll('option[data-i18n]').forEach(opt => {
+                    const key = opt.getAttribute('data-i18n');
+                    if (t[key] !== undefined) {
+                        opt.textContent = t[key];
+                    }
+                });
+            }
+
+            document.getElementById('form-name').placeholder = t.placeholder_nombre;
+            document.getElementById('form-phone').placeholder = t.placeholder_telefono;
+            document.getElementById('form-address').placeholder = t.placeholder_direccion;
+            document.getElementById('form-message').placeholder = t.placeholder_mensaje;
+
+            document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            document.getElementById('btn-es-m').classList.toggle('active', lang === 'es');
+            document.getElementById('btn-en-m').classList.toggle('active', lang === 'en');
+
+            document.documentElement.lang = lang;
+            document.title = lang === 'es' 
+                ? 'Service Clean - Limpieza de Contenedores de Basura y Yardas' 
+                : 'Service Clean - Trash Container & Yard Cleaning';
+        }
+
+        function createBubbles() {
+            const container = document.getElementById('bubbles-container');
+            for (let i = 0; i < 15; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                const size = Math.random() * 20 + 6;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.bottom = '-20px';
+                bubble.style.animationDuration = (Math.random() * 10 + 8) + 's';
+                bubble.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(bubble);
+            }
+        }
+        createBubbles();
+
+        const scrollElements = document.querySelectorAll('.scroll-animate');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '0';
+                    entry.target.style.transform = 'translateY(30px)';
+                    entry.target.style.transition = 'opacity 0.8s ease-out, transform 0.8s ease-out';
+                    requestAnimationFrame(() => {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    });
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        scrollElements.forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            observer.observe(el);
+        });
+
+        const menuToggle = document.getElementById('menu-toggle');
+        const menuClose = document.getElementById('menu-close');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuOverlay = document.getElementById('menu-overlay');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        function openMenu() {
+            mobileMenu.classList.add('open');
+            menuOverlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMenu() {
+            mobileMenu.classList.remove('open');
+            menuOverlay.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        menuToggle.addEventListener('click', openMenu);
+        menuClose.addEventListener('click', closeMenu);
+        menuOverlay.addEventListener('click', closeMenu);
+        mobileLinks.forEach(link => link.addEventListener('click', closeMenu));
+
+        const contactForm = document.getElementById('contact-form');
+
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const t = translations[currentLang];
+
+            const name = document.getElementById('form-name').value.trim();
+            const phone = document.getElementById('form-phone').value.trim();
+            const address = document.getElementById('form-address').value.trim();
+            const service = document.getElementById('form-service').value;
+            const message = document.getElementById('form-message').value.trim();
+
+            const subject = encodeURIComponent(t.email_subject + ' - ' + service);
+            const body = encodeURIComponent(
+                t.email_header + '\n' +
+                '================================\n\n' +
+                t.email_nombre + ': ' + name + '\n' +
+                t.email_telefono + ': ' + phone + '\n' +
+                t.email_direccion + ': ' + address + '\n' +
+                t.email_servicio + ': ' + service + '\n\n' +
+                t.email_mensaje_label + ':\n' + (message || t.email_sin_mensaje) + '\n\n' +
+                '--------------------------------\n' +
+                t.email_footer
+            );
+
+            const gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=excelentserviceclean@gmail.com&su=' + subject + '&body=' + body;
+            window.open(gmailUrl, '_blank');
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.style.borderBottomColor = '#cbd5e1';
+                nav.style.background = 'rgba(255,255,255,0.95)';
+                nav.style.boxShadow = '0 1px 10px rgba(0,0,0,0.05)';
+            } else {
+                nav.style.borderBottomColor = '#e2e8f0';
+                nav.style.background = 'rgba(255,255,255,0.85)';
+                nav.style.boxShadow = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
